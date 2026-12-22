@@ -1,0 +1,13 @@
+node_modules/
+coverage/
+target/
+backups/
+*.log
+*.jsonl
+*.csv
+.env
+.env.*
+token.txt
+paymentCodes.txt
+.DS_Store
+Thumbs.db

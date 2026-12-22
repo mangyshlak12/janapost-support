@@ -1,0 +1,13 @@
+{
+  "name": "janapost-support",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local support panel for Freedom KZ payments and Warehouse createTime lookup",
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
