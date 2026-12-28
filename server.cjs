@@ -24,6 +24,10 @@ function createPanelServer({ requestUpstream = remote, requestLogisticsUpstream 
   const logistics = createLogisticsHandler({ requestUpstream: requestLogisticsUpstream });
   const assets = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/style.css': ['style.css', 'text/css; charset=utf-8'] };
   Object.assign(assets, { '/track-push': ['track.html', 'text/html; charset=utf-8'], '/track.js': ['track.js', 'text/javascript; charset=utf-8'] });
+  assets['/delivery'] = ['delivery.html', 'text/html; charset=utf-8'];
+  assets['/delivery.js'] = ['delivery.js', 'text/javascript; charset=utf-8'];
+  assets['/push.js'] = ['push.js', 'text/javascript; charset=utf-8'];
+  assets['/batch.js'] = ['batch.js', 'text/javascript; charset=utf-8'];
   assets['/panel.css'] = ['panel.css', 'text/css; charset=utf-8'];
   const server = http.createServer(async (req, res) => {
     const address = server.address();
@@ -51,7 +55,7 @@ function createPanelServer({ requestUpstream = remote, requestLogisticsUpstream 
       if (req.headers.origin !== origin) return fail(403, 'Откройте локальную панель в браузере');
       if (!(req.headers['content-type'] || '').startsWith('application/json')) return fail(415, 'Ожидается JSON');
       let raw = '';
-      for await (const chunk of req) { raw += chunk; if (raw.length > 16384) return fail(413, 'Слишком большой запрос'); }
+      for await (const chunk of req) { raw += chunk; if (raw.length > (url.pathname === '/api/logistics/mini-station' ? 36000 : 16384)) return fail(413, 'Слишком большой запрос'); }
       let body;
       try { body = JSON.parse(raw || '{}'); } catch { return fail(400, 'Некорректный JSON'); }
       if (url.pathname.startsWith('/api/logistics/')) {

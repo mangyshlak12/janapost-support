@@ -18,18 +18,19 @@ test('warehouse login, exact OID and track lookup, createTime, refresh, no track
   try{
     assert.equal((await fetch(base+'/track-push')).status,200);
     assert.equal((await post('lookup',{identifier:'BG-TEST',inputType:'oid'})).status,401);
-    const login=await post('login',{service:'warehouse',jpId:'jptest',password:'dummy'});
+    const login=await post('login',{service:'warehouse',warehouseId:'JP02',jpId:'jptest',password:'dummy'});
     cookie=login.headers.get('set-cookie').split(';')[0];const auth=await login.json();
     assert.equal(auth.data.warehouse.authenticated,true);assert.equal(JSON.stringify(auth).includes('warehouse-access'),false);
-    assert.deepEqual(calls[0].body,{jpId:'JPTEST',password:'dummy',system:'warehouse',subSystem:'warehouse_worker',subSystemId:'any'});
+    assert.deepEqual(calls[0].body,{jpId:'JPTEST',password:'dummy',system:'warehouse',subSystem:'warehouse_worker',subSystemId:'JP02'});
     const found=await(await post('lookup',{identifier:'BG-TEST',inputType:'oid'})).json();
     assert.equal(found.data.createTime,stamp);assert.equal(found.data.oid,'BG-TEST');
     assert.equal(calls.filter(call=>call.route==='/public/auth/refresh').length,1);
+    assert.equal(calls.find(call=>call.route==='/public/auth/refresh').body.subSystemId,'JP02');
     const lookup=calls.filter(call=>call.route==='/admin/order/get/id').at(-1);assert.deepEqual(lookup.body,{id:'BG-TEST'});assert.equal(lookup.token,'warehouse-new-access');
     const tracked=await(await post('lookup',{identifier:'JPP999',inputType:'track'})).json();assert.equal(tracked.data.mailNo,'JPP999');assert.equal(tracked.data.oid,'BG-TEST');
     assert.equal((await post('lookup',{identifier:'MISSING-TIME',inputType:'oid'})).status,422);
     assert.equal((await post('lookup',{identifier:'MISMATCH',inputType:'oid'})).status,422);
-    const before=calls.length;assert.equal((await post('push',{previewId:found.data.previewId,statusID:'ARRIVAL_SORT_CENTRE'})).status,404);assert.equal(calls.length,before);
+    const before=calls.length;assert.equal((await post('push',{previewId:found.data.previewId,confirm:true})).status,401);assert.equal(calls.length,before);
     assert.equal((await post('login',{service:'china',jpId:'JPTEST',password:'dummy'})).status,400);
     await post('logout',{});assert.equal((await post('lookup',{identifier:'BG-TEST',inputType:'oid'})).status,401);
     assert.equal(calls.some(call=>call.route.includes('track/push')),false);

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тапсырып алды · Jana Panel</title>
+  <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/panel.css">
+  <script src="/batch.js" defer></script><script src="/push.js" defer></script><script src="/delivery.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark">J</span><div>JAŃA PANEL <small>Локальная панель</small></div></div>
+  <div class="headerRight"><span class="live">Branch Manager · China Logistics</span></div>
+</header>
+<main>
+  <nav class="tabs">
+    <a href="/">Freedom KZ</a><a href="/track-push">Track Push · Сұрыптау орталығы</a>
+    <a class="active" href="/delivery" aria-current="page">Track Push · Тапсырып алды</a>
+  </nav>
+  <div class="pageTitle">
+    <div>
+      <div class="eyebrow">BRANCH MANAGER · DELIVERED</div>
+      <h1>Тапсырып алды</h1>
+      <p class="muted">Беру уақытын <strong>opDelivery.timeStamp</strong> өрісінен тексеріп, трек жіберетін тауарларды таңдаңыз.</p>
+    </div>
+    <span class="pill">China Logistics</span>
+  </div>
+  <section class="card">
+    <div class="sectionHead">
+      <h2 id="account">Branch Manager</h2>
+      <button id="logout" class="secondary" hidden>Логистикадан шығу</button>
+    </div>
+    <div class="connections" aria-live="polite">
+      <span id="branchConnection" class="connection">Branch Manager · кірмеген</span>
+      <span id="chinaConnection" class="connection">China Logistics · кірмеген</span>
+    </div>
+    <form id="login" class="inlineForm" hidden>
+      <label>JPID<input id="jpid" autocomplete="section-logistics username" required></label>
+      <label>Пароль<input id="password" type="password" autocomplete="section-logistics current-password" required></label>
+      <button>Кіру</button>
+    </form>
+    <p id="loginHint" class="hint">Сессия тексерілуде…</p>
+  </section>
+  <section class="card trackSetup">
+    <h2>Беру уақытын тексеру</h2>
+    <form id="lookup">
+      <label>OID немесе трек-код
+        <textarea id="codes" rows="3" spellcheck="false" required placeholder="Бір немесе бірнеше кодты енгізіңіз"></textarea>
+      </label>
+      <div class="batchBar">
+        <span class="hint"><strong id="codeCount"></strong> · Жаңа жолмен, бос орынмен немесе үтірмен бөліңіз.</span>
+        <button id="check" disabled>Уақытын алу</button>
+      </div>
+    </form>
+    <p role="status" id="message" class="muted"></p>
+  </section>
+  <section id="batchResult" class="card" hidden>
+    <div class="sectionHead"><h2>Branch Manager нәтижесі</h2><button id="copy" class="secondary" disabled>Көшіру</button></div>
+    <div class="tableWrap">
+      <table>
+        <thead><tr><th><input id="selectAll" type="checkbox" aria-label="Барлығын таңдау" disabled></th><th>Код</th><th>OID</th><th>Трек-код</th><th>Күйі</th><th>Бөлімше</th><th>Беру уақыты (UTC+5)</th><th>opDelivery.timeStamp (мс)</th><th>Нәтиже</th></tr></thead>
+        <tbody id="batchRows"></tbody>
+      </table>
+    </div>
+    <p id="utc" class="hint"></p>
+    <div class="batchBar">
+      <span id="pushSummary" role="status" class="hint"></span>
+      <button id="stopPush" class="secondary" hidden>Тоқтату</button>
+      <button id="pushSelected" disabled>Трек жіберу (0)</button>
+    </div>
+    <p class="hint">Тек клиентке берілген, «Тапсырып алды» трегі жоқ тауарларды таңдаңыз. Бір тауарға бір сұрау жіберіледі.</p>
+  </section>
+<dialog id="pushDialog" aria-labelledby="pushTitle">
+  <h2 id="pushTitle">Трек жіберуді растау</h2>
+  <p id="confirmText" class="muted"></p>
+  <div class="tableWrap"><table><thead><tr><th>OID</th><th>Уақыт (UTC+5)</th></tr></thead><tbody id="confirmRows"></tbody></table></div>
+  <form method="dialog" class="batchBar">
+    <button class="secondary" value="cancel" autofocus>Бас тарту</button>
+    <button value="send">Растап, жіберу</button>
+  </form>
+</dialog>
+</main>
+<footer><a href="https://branch-manager.janapost.kz/kk/admin/search/basic" target="_blank" rel="noopener noreferrer">Branch Manager-де салыстыру ↗</a></footer>
+</body>
+</html>

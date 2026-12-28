@@ -1,10 +1,80 @@
 <!doctype html>
-<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Warehouse createTime · Jana Panel</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/panel.css"><script src="/track.js" defer></script></head>
-<body><header><div class="brand"><span class="mark">J</span><div>JAŃA PANEL <small>Локальная панель</small></div></div><div class="headerRight"><span class="live">Warehouse · createTime</span></div></header>
-<main><nav class="tabs"><a href="/">Freedom KZ</a><a class="active" href="/track-push">Track Push · уақытты тексеру</a></nav>
-<div class="pageTitle"><div><div class="eyebrow">WAREHOUSE · БІР ТАУАР</div><h1>createTime тексеру</h1><p class="muted">Warehouse-тағы уақытты тексеріп, скриптке қажетті мәнді көшіріп алыңыз.</p></div><span class="pill">Тек деректерді оқу</span></div>
-<section class="card"><div class="sectionHead"><h2>Warehouse-қа кіру</h2><button id="warehouseLogout" class="secondary" hidden>Шығу</button></div><div class="connections"><span id="warehouseConnection" class="connection">Warehouse · кірмеген</span></div>
-<form id="warehouseLoginForm" class="inlineForm"><label>JPID<input id="warehouseJpid" autocomplete="username" placeholder="Өзіңіздің JPID" required></label><label>Пароль<input id="warehousePassword" type="password" autocomplete="current-password" placeholder="Пароль" required></label><button id="warehouseLoginButton" type="submit">Кіру</button></form><p class="hint">Warehouse сайтындағы логин мен пароль. Пароль сақталмайды, токен сессияда жаңартылады.</p></section>
-<section class="card trackSetup"><h2>Бір тауарды іздеу</h2><form id="warehouseLookupForm" class="inlineForm"><label>Іздеу түрі<select id="warehouseInputType"><option value="oid">OID</option><option value="track">Track code</option></select></label><label>Тауар коды<input id="warehouseIdentifier" autocomplete="off" placeholder="Мысалы, BG-… немесе JPP…" required></label><button id="warehouseLookupButton" type="submit" disabled>createTime алу</button></form></section>
-<section id="warehouseResult" class="card" hidden><div class="sectionHead"><h2>Warehouse-тан алынған деректер</h2><button id="copyWarehouseTime" class="secondary">Timestamp көшіру</button></div><dl class="details"><div><dt>OID</dt><dd id="resultOid"></dd></div><div><dt>Track code</dt><dd id="resultMailNo"></dd></div><div><dt>Warehouse статусы</dt><dd id="resultWarehouseStatus"></dd></div><div><dt>createTime · миллисекунд</dt><dd id="resultTimestamp" class="highlight"></dd></div><div><dt>UTC+5</dt><dd id="resultLocalTime"></dd></div><div><dt>UTC</dt><dd id="resultUtcTime"></dd></div></dl><p class="hint">Осы мән кейін <strong>ARRIVAL_SORT_CENTRE</strong> үшін <strong>customTime / scanTime</strong> ретінде қолданылады. «Алып кетті» статусының уақытын бөлек қосамыз.</p><pre id="warehouseJson"></pre></section>
-<div id="warehouseEmpty" class="card empty">Warehouse-қа кіріп, бір тауардың кодын енгізіңіз.</div></main><div id="notice" role="status" hidden></div><footer>Warehouse createTime тексеруі · Трек жіберу бұл бетте іске қосылмаған</footer></body></html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Логистика · Jana Panel</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/panel.css"><script src="/batch.js" defer></script><script src="/push.js" defer></script><script src="/track.js" defer></script></head>
+<body><header><div class="brand"><span class="mark">J</span><div>JAŃA PANEL <small>Локальная панель</small></div></div><div class="headerRight"><span class="live">Warehouse · China Logistics · Branch Manager</span></div></header>
+<main><nav class="tabs"><a href="/">Freedom KZ</a><a class="active" href="/track-push">Track Push · Сұрыптау орталығы</a><a href="/delivery">Track Push · Тапсырып алды</a></nav>
+<div class="pageTitle">
+  <div><div class="eyebrow">TRACK PUSH · ARRIVAL_SORT_CENTRE</div>
+  <h1>Сұрыптау орталығына жетті</h1>
+  <p class="muted">Әр тауардың уақытын Warehouse жүйесіндегі createTime бойынша тексеріңіз.</p></div>
+  <span class="pill">China Logistics</span>
+</div>
+<section class="card">
+  <div class="sectionHead"><h2>Логистикаға кіру</h2><button id="warehouseLogout" class="secondary" hidden>Шығу</button></div>
+  <div class="connections" aria-live="polite">
+    <span id="warehouseConnection" class="connection">Warehouse · кірмеген</span>
+    <span id="chinaConnection" class="connection">China Logistics · кірмеген</span>
+    <span id="branchConnection" class="connection">Branch Manager · кірмеген</span>
+  </div>
+  <form id="warehouseLoginForm" class="inlineForm">
+    <label>JPID<input id="warehouseJpid" autocomplete="section-logistics username" placeholder="Өзіңіздің JPID" required></label>
+    <label id="warehouseField">Қойма<input id="warehouseId" list="warehouses" autocomplete="off" placeholder="Атауы немесе коды" maxlength="80" required></label>
+    <datalist id="warehouses"></datalist>
+    <label>Пароль<input id="warehousePassword" type="password" autocomplete="section-logistics current-password" placeholder="Пароль" required></label>
+    <button id="warehouseLoginButton" type="submit" disabled>Кіру</button>
+  </form>
+  <p class="hint" id="warehouseListHint" role="status" hidden>Қоймалар тізімі жүктелмеді. Қойма кодын қолмен енгізіңіз.</p>
+  <p id="loginHint" class="hint"></p>
+</section>
+<section class="card" id="mini-station">
+  <div class="sectionHead"><h2>Минибатчтың филиалын ауыстыру</h2><span class="pill">Branch Manager · PROD</span></div>
+  <p class="hint">Тауарларымен бірге ауысады. Супероператор құқығы қажет. 500 ID-ге дейін енгізіңіз.</p>
+  <form id="stationForm">
+    <div class="batchEntry">
+      <label>Жаңа филиал<input id="stationTarget" placeholder="JP…" autocomplete="off" maxlength="26" required></label>
+      <label>Минибатч ID-лері<textarea id="stationIds" rows="4" placeholder="Жаңа жолмен, үтірмен немесе бос орынмен бөліңіз" spellcheck="false" required></textarea></label>
+    </div>
+    <div class="batchBar">
+      <button type="button" class="secondary" id="stationPreset">JP0297 · 12 ID енгізу</button>
+      <span class="hint" id="stationCount"></span>
+      <button id="stationSend" disabled>Филиалды ауыстыру</button>
+    </div>
+  </form>
+  <p class="hint" role="status" id="stationResult"></p>
+</section>
+<section class="card trackSetup">
+  <h2>Тауарларды тексеру</h2>
+  <form id="warehouseLookupForm">
+    <div class="batchEntry">
+      <label>Іздеу түрі<select id="warehouseInputType"><option value="oid">OID</option><option value="track">Track code</option></select></label>
+      <label>Тауар кодтары<textarea id="warehouseIdentifier" autocomplete="off" spellcheck="false" rows="4" placeholder="Әр кодты жаңа жолға жазыңыз" required></textarea></label>
+    </div>
+    <div class="batchBar">
+      <span class="hint"><strong id="codeCount"></strong> · Жаңа жолмен, бос орынмен немесе үтірмен бөліңіз.</span>
+      <button id="warehouseLookupButton" type="submit" disabled>Тексеру</button>
+    </div>
+  </form>
+</section>
+<section id="batchResult" class="card" hidden>
+  <div class="sectionHead"><h2>Тексеру нәтижесі</h2><span id="batchSummary" role="status" class="subtle"></span></div>
+  <div class="tableWrap">
+    <table><thead><tr><th><input id="selectAll" type="checkbox" aria-label="Барлығын таңдау" disabled></th><th>Код</th><th>OID</th><th>Track code</th><th>Warehouse</th><th>Уақыт (UTC+5)</th><th>Нәтиже</th></tr></thead><tbody id="batchRows"></tbody></table>
+  </div>
+  <div class="batchBar">
+    <button id="copyBatch" class="secondary" disabled>Тізімді көшіру</button>
+    <span id="pushSummary" role="status" class="hint"></span>
+    <button id="stopPush" class="secondary" hidden>Тоқтату</button>
+    <button id="pushSelected" disabled>Трек жіберу</button>
+  </div>
+  <p class="hint">Тек сұрыптау орталығына жеткен және бұл трек әлі қойылмаған тауарларды таңдаңыз. Панель бұрынғы трек тарихын тексермейді.</p>
+</section>
+<dialog id="pushDialog" aria-labelledby="pushTitle">
+  <h2 id="pushTitle">Трек жіберуді растау</h2>
+  <p id="confirmText" class="muted"></p>
+  <div class="tableWrap"><table><thead><tr><th>OID</th><th>Уақыт (UTC+5)</th></tr></thead><tbody id="confirmRows"></tbody></table></div>
+  <form method="dialog" class="batchBar">
+    <button class="secondary" value="cancel" autofocus>Бас тарту</button>
+    <button value="send">Растап, жіберу</button>
+  </form>
+</dialog>
+<section id="warehouseResult" class="card" hidden><div class="sectionHead"><h2>Warehouse-тан алынған деректер</h2><button id="copyWarehouseTime" class="secondary">Timestamp көшіру</button></div><dl class="details"><div><dt>OID</dt><dd id="resultOid"></dd></div><div><dt>Track code</dt><dd id="resultMailNo"></dd></div><div><dt>Warehouse статусы</dt><dd id="resultWarehouseStatus"></dd></div><div><dt>createTime · миллисекунд</dt><dd id="resultTimestamp" class="highlight"></dd></div><div><dt>UTC+5</dt><dd id="resultLocalTime"></dd></div><div><dt>UTC</dt><dd id="resultUtcTime"></dd></div></dl><p class="hint">Warehouse жүйесіндегі createTime мәні.</p><pre id="warehouseJson"></pre></section>
+<div id="warehouseEmpty" class="card empty">Warehouse-қа кіріп, тауар кодтарын енгізіңіз.</div></main><div id="notice" role="status" hidden></div><footer>Warehouse · createTime → China Logistics · ARRIVAL_SORT_CENTRE</footer></body></html>
