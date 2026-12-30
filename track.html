@@ -1,30 +1,14 @@
 <!doctype html>
-<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Логистика · Jana Panel</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/panel.css"><script src="/batch.js" defer></script><script src="/push.js" defer></script><script src="/track.js" defer></script></head>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Логистика · Jana Panel</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/panel.css"><script src="/batch.js" defer></script><script src="/push.js" defer></script><script src="/logistics-ui.js" defer></script><script src="/track.js" defer></script></head>
 <body><header><div class="brand"><span class="mark">J</span><div>JAŃA PANEL <small>Локальная панель</small></div></div><div class="headerRight"><span class="live">Warehouse · China Logistics · Branch Manager</span></div></header>
-<main><nav class="tabs"><a href="/">Freedom KZ</a><a class="active" href="/track-push">Track Push · Сұрыптау орталығы</a><a href="/delivery">Track Push · Тапсырып алды</a></nav>
+<main><nav class="tabs"><a href="/">Freedom KZ</a><a class="active" href="/track-push">Track Push · Сұрыптау орталығы</a><a href="/delivery">Track Push · Тапсырып алды</a><a href="/offline">Офлайн жіберу</a></nav>
 <div class="pageTitle">
   <div><div class="eyebrow">TRACK PUSH · ARRIVAL_SORT_CENTRE</div>
   <h1>Сұрыптау орталығына жетті</h1>
   <p class="muted">Әр тауардың уақытын Warehouse жүйесіндегі createTime бойынша тексеріңіз.</p></div>
   <span class="pill">China Logistics</span>
 </div>
-<section class="card">
-  <div class="sectionHead"><h2>Логистикаға кіру</h2><button id="warehouseLogout" class="secondary" hidden>Шығу</button></div>
-  <div class="connections" aria-live="polite">
-    <span id="warehouseConnection" class="connection">Warehouse · кірмеген</span>
-    <span id="chinaConnection" class="connection">China Logistics · кірмеген</span>
-    <span id="branchConnection" class="connection">Branch Manager · кірмеген</span>
-  </div>
-  <form id="warehouseLoginForm" class="inlineForm">
-    <label>JPID<input id="warehouseJpid" autocomplete="section-logistics username" placeholder="Өзіңіздің JPID" required></label>
-    <label id="warehouseField">Қойма<input id="warehouseId" list="warehouses" autocomplete="off" placeholder="Атауы немесе коды" maxlength="80" required></label>
-    <datalist id="warehouses"></datalist>
-    <label>Пароль<input id="warehousePassword" type="password" autocomplete="section-logistics current-password" placeholder="Пароль" required></label>
-    <button id="warehouseLoginButton" type="submit" disabled>Кіру</button>
-  </form>
-  <p class="hint" id="warehouseListHint" role="status" hidden>Қоймалар тізімі жүктелмеді. Қойма кодын қолмен енгізіңіз.</p>
-  <p id="loginHint" class="hint"></p>
-</section>
+<!-- logistics-login -->
 <section class="card" id="mini-station">
   <div class="sectionHead"><h2>Минибатчтың филиалын ауыстыру</h2><span class="pill">Branch Manager · PROD</span></div>
   <p class="hint">Тауарларымен бірге ауысады. Супероператор құқығы қажет. 500 ID-ге дейін енгізіңіз.</p>

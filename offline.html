@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Офлайн жіберу · Jana Panel</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/panel.css">
+  <script src="/batch.js" defer></script>
+  <script src="/logistics-ui.js" defer></script>
+  <script src="/offline.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark">J</span><div>JAŃA PANEL <small>Локальная панель</small></div></div>
+  <div class="headerRight"><span class="live">Warehouse · Branch Manager</span></div>
+</header>
+<main>
+  <nav class="tabs">
+    <a href="/">Freedom KZ</a><a href="/track-push">Track Push · Сұрыптау орталығы</a>
+    <a href="/delivery">Track Push · Тапсырып алды</a>
+    <a href="/offline" class="active" aria-current="page">Офлайн жіберу</a>
+  </nav>
+  <div class="pageTitle">
+    <div><div class="eyebrow">BRANCH MANAGER · UNDELIVERED</div>
+    <h1>Офлайн жіберу</h1>
+    <p class="muted">Әр тауарға Shelf сұрауы жіберіледі. Содан кейін панель Warehouse-тан бөлімшені тауып, тауарды сол бөлімшеге офлайн жібереді.</p></div>
+    <span class="pill">PROD</span>
+  </div>
+  <!-- logistics-login -->
+  <section class="card trackSetup">
+    <form id="offlineForm">
+      <div class="sectionHead"><h2>Тауарлар тізімі</h2><span class="subtle" id="count"></span></div>
+      <label>Трек-кодтар (mailNo)
+        <textarea id="mailNos" rows="5" placeholder="Әр трек-кодты жаңа жолға жазыңыз немесе тізімді көшіріп қойыңыз" required spellcheck="false"></textarea>
+      </label>
+      <div class="batchBar">
+        <label class="filePick">CSV немесе TXT таңдау<input type="file" accept=".csv,.txt" id="importCodes"></label>
+        <span class="hint" id="inputHint" role="status"></span>
+        <button id="start" disabled>Офлайн жіберу</button>
+      </div>
+    </form>
+  </section>
+  <section class="card" id="batchResult" hidden>
+    <div class="sectionHead"><h2>Өңдеу нәтижесі</h2><span class="subtle" id="summary" role="status"></span></div>
+    <progress id="progress" aria-label="Өңдеу барысы"></progress>
+    <div class="batchBar">
+      <button class="secondary" id="copy">Нәтижені көшіру</button>
+      <button class="secondary" id="stop" hidden>Тоқтату</button>
+    </div>
+    <p class="hint" id="status"></p>
+    <div class="tableWrap">
+      <table><thead><tr><th>№</th><th>Трек-код</th><th>Shelf</th><th>Бөлімше</th><th>Офлайн жіберу</th></tr></thead>
+      <tbody id="batchRows"></tbody></table>
+    </div>
+  </section>
+</main>
+<div id="notice" role="status" hidden></div>
+</body>
+</html>

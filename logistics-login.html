@@ -1,0 +1,17 @@
+<section class="card">
+  <div class="sectionHead"><h2>Логистикаға кіру</h2><button id="warehouseLogout" class="secondary" hidden>Шығу</button></div>
+  <div class="connections" aria-live="polite">
+    <span id="warehouseConnection" class="connection">Warehouse · кірмеген</span>
+    <span id="chinaConnection" class="connection">China Logistics · кірмеген</span>
+    <span id="branchConnection" class="connection">Branch Manager · кірмеген</span>
+  </div>
+  <form id="warehouseLoginForm" class="inlineForm">
+    <label>JPID<input id="warehouseJpid" autocomplete="section-logistics username" placeholder="Өзіңіздің JPID" required></label>
+    <label id="warehouseField">Қойма<input id="warehouseId" list="warehouses" autocomplete="off" placeholder="Атауы немесе коды" maxlength="80" required></label>
+    <datalist id="warehouses"></datalist>
+    <label>Пароль<input id="warehousePassword" type="password" autocomplete="section-logistics current-password" placeholder="Пароль" required></label>
+    <button id="warehouseLoginButton" type="submit" disabled>Кіру</button>
+  </form>
+  <p class="hint" id="warehouseListHint" role="status" hidden>Қоймалар тізімі жүктелмеді. Қойма кодын қолмен енгізіңіз.</p>
+  <p id="loginHint" class="hint"></p>
+</section>

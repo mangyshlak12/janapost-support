@@ -1,4 +1,5 @@
 const { randomBytes } = require('node:crypto');
+const { createOffline, offlineMultipart, SHELF, UNDELIVERED } = require('./offline.cjs');
 const { MAX_BATCH_CODES } = require('./batch.js');
 const STATION_CHANGE = '/manager/support/minibatch/station-code/change';
 const GATEWAY = 'https://admin-api.janapost.kz';
@@ -13,10 +14,11 @@ const SERVICES = Object.keys(SCOPES);
 const LABELS = { warehouse: 'Warehouse', china: 'China Logistics', branch: 'Branch Manager' };
 
 async function remoteLogistics(service, route, body, accessToken) {
+  const multipart = route === UNDELIVERED ? offlineMultipart(body) : null;
   const response = await fetch(GATEWAY + PREFIX[service] + route, {
-    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(route === STATION_CHANGE ? 120000 : 30000),
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json', lang: 'kk',
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) }, body: JSON.stringify(body)
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(route === STATION_CHANGE ? 120000 : multipart ? 60000 : 30000),
+    headers: { 'Content-Type': multipart?.type || 'application/json', Accept: 'application/json', lang: 'kk',
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) }, body: multipart?.body ?? JSON.stringify(body)
   });
   let data;
   try { data = await response.json(); }
@@ -24,7 +26,8 @@ async function remoteLogistics(service, route, body, accessToken) {
   return { status: response.status, data };
 }
 
-function createLogisticsHandler({ requestUpstream = remoteLogistics } = {}) {
+function createLogisticsHandler({ requestUpstream = remoteLogistics, offlineJournal } = {}) {
+  const offline = createOffline(offlineJournal);
   const sessions = new Map();
   // Cover duplicate previews, simultaneous tabs and new logins in this process.
   const dispatched = new Map();
@@ -117,8 +120,12 @@ function createLogisticsHandler({ requestUpstream = remoteLogistics } = {}) {
     async function authenticated(service, route, payload) {
       const auth = session.auth[service];
       if (!auth) return { status: 401, data: { status: -1, message: `Сначала войдите в ${service}`, service } };
-      let result = await requestUpstream(service, route, payload, auth.access);
-      if (result.status === 401 || Number(result.data.status) === 401 || Number(result.data.status) === -401) {
+      const access = auth.access;
+      let result = await requestUpstream(service, route, payload, access);
+      const expired = (route === SHELF || route === UNDELIVERED || route === '/admin/order/get') &&
+        result.data?.status === -2 && /token.*expir/i.test(result.data.message);
+      if (result.status === 401 || [401, -401].includes(Number(result.data?.status)) || expired) {
+        if (auth.access !== access) return requestUpstream(service, route, payload, auth.access);
         if (!auth.refresh) { delete session.auth[service]; return { status: 401, data: { status: -1, message: `Сессия ${service} истекла`, service } }; }
         if (!auth.refreshing) auth.refreshing = requestUpstream(service, '/public/auth/refresh', { refreshToken: auth.refresh, ...auth.scope }, auth.access)
           .finally(() => { auth.refreshing = null; });
@@ -132,6 +139,18 @@ function createLogisticsHandler({ requestUpstream = remoteLogistics } = {}) {
         result = await requestUpstream(service, route, payload, auth.access);
       }
       return result;
+    }
+    if (pathname === '/api/logistics/offline') {
+      if (!session.auth.warehouse || !session.auth.branch) return fail(401, 'Warehouse және Branch Manager жүйелеріне кіріңіз.');
+      const mailNo = typeof body?.mailNo === 'string' ? body.mailNo.trim().toUpperCase() : '';
+      if (!/^[A-Z0-9_-]{1,120}$/.test(mailNo) || body?.confirm !== true || Object.keys(body).length !== 2) {
+        return fail(400, 'Трек-кодты тексеріп, жіберуді растаңыз.');
+      }
+      const { http, ...result } = await offline(mailNo, authenticated,
+        () => sessions.get(key) === session && session.expires > Date.now() && session.auth.branch && session.auth.warehouse);
+      if (http !== 200) return fail(http, result.message, result);
+      json(200, { status: 0, data: { mailNo, ...result } });
+      return true;
     }
     function prepare(item, statusID, customTime) {
       const previousPush = dispatched.get(statusID + ':' + item.oid) || null;

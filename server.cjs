@@ -19,11 +19,14 @@ async function remote(route, body, accessToken) {
   return { status: response.status, data };
 }
 
-function createPanelServer({ requestUpstream = remote, requestLogisticsUpstream } = {}) {
+function createPanelServer({ requestUpstream = remote, requestLogisticsUpstream, offlineJournal } = {}) {
   const sessions = new Map();
-  const logistics = createLogisticsHandler({ requestUpstream: requestLogisticsUpstream });
+  const logistics = createLogisticsHandler({ requestUpstream: requestLogisticsUpstream, offlineJournal });
   const assets = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/style.css': ['style.css', 'text/css; charset=utf-8'] };
   Object.assign(assets, { '/track-push': ['track.html', 'text/html; charset=utf-8'], '/track.js': ['track.js', 'text/javascript; charset=utf-8'] });
+  assets['/offline'] = ['offline.html', 'text/html; charset=utf-8'];
+  assets['/offline.js'] = ['offline.js', 'text/javascript; charset=utf-8'];
+  assets['/logistics-ui.js'] = ['logistics-ui.js', 'text/javascript; charset=utf-8'];
   assets['/delivery'] = ['delivery.html', 'text/html; charset=utf-8'];
   assets['/delivery.js'] = ['delivery.js', 'text/javascript; charset=utf-8'];
   assets['/push.js'] = ['push.js', 'text/javascript; charset=utf-8'];
@@ -42,7 +45,10 @@ function createPanelServer({ requestUpstream = remote, requestLogisticsUpstream 
       if (req.method === 'GET' && assets[url.pathname]) {
         const [file, type] = assets[url.pathname];
         res.writeHead(200, { ...headers, 'Content-Type': type });
-        return res.end(fs.readFileSync(path.join(__dirname, file)));
+        const content = fs.readFileSync(path.join(__dirname, file), 'utf8');
+        return res.end(content.includes('<!-- logistics-login -->')
+          ? content.replace('<!-- logistics-login -->', fs.readFileSync(path.join(__dirname, 'logistics-login.html'), 'utf8'))
+          : content);
       }
       const sid = /(?:^|;\s*)freedom_session=([a-f0-9]+)/.exec(req.headers.cookie || '')?.[1];
       let session = sessions.get(sid);
@@ -127,7 +133,7 @@ function createPanelServer({ requestUpstream = remote, requestLogisticsUpstream 
 module.exports = { createPanelServer };
 if (require.main === module) {
   const port = Number(process.env.PORT || 18765);
-  const server = createPanelServer();
+  const server = createPanelServer({ offlineJournal: path.join(__dirname, 'offline-state.jsonl') });
   server.on('error', error => { console.error(error.code === 'EADDRINUSE' ? `Панель уже открыта: http://127.0.0.1:${port}` : error.message); process.exitCode = 1; });
   server.listen(port, '127.0.0.1', () => console.log(`Freedom KZ: http://127.0.0.1:${port}`));
 }

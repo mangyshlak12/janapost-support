@@ -383,3 +383,57 @@ test('the beginning of a 1992-order batch stays available when confirming the fi
   assert.equal((await push(last.previewId)).http,200);
   assert.deepEqual(pushes.map(p=>p.body.oids),[['BG-1'],['BG-1992']]);
 });
+
+test('offline panel uses the shared login, validates input, and resolves each station server-side', async t => {
+  const calls = [];
+  const { send } = await panel(t, async (service, route, payload, token) => {
+    if (route === '/public/auth/login') return success(service);
+    calls.push([service, route, payload, token]);
+    const data = service === 'warehouse' ? { mailNo: 'TEST1', targetInfo: { stationCode: 'JP02' } } : null;
+    return { status: 200, data: { status: 0, data } };
+  });
+  const sendOrder = body => send('logistics/offline', body);
+  const order = { mailNo: 'test1', confirm: true };
+  assert.equal((await sendOrder(order)).http, 401);
+  await send('logistics/login', credentials);
+  assert.equal((await sendOrder(order)).http, 401);
+  await send('logistics/login', { ...credentials, service: 'branch' });
+  for (const bad of [{ mailNo: 'test1' }, { ...order, stationCode: 'JP88' }, { ...order, mailNo: 'X Y' }]) {
+    assert.equal((await sendOrder(bad)).http, 400);
+  }
+  assert.deepEqual((await sendOrder(order)).data, { mailNo: 'TEST1', stationCode: 'JP02', skipped: false });
+  assert.equal((await sendOrder({ ...order, mailNo: 'TEST1' })).data.skipped, true);
+  assert.deepEqual(calls, [
+    ['branch', '/worker/order/shelf/recommend', { mailno: 'TEST1', shelfType: 'shelf' }, 'branch-access'],
+    ['warehouse', '/admin/order/get', { mailNo: 'TEST1' }, 'warehouse-access'],
+    ['branch', '/manager/order/undelivered', { type: 'TEXT', mailNo: 'TEST1', opStationCode: 'JP02' }, 'branch-access']
+  ]);
+});
+
+test('offline refreshes only the expired Branch token on an explicit token error', async t => {
+  const calls = [];
+  const { send } = await panel(t, async (service, route, payload, token) => {
+    if (route === '/public/auth/login') return success(service);
+    calls.push([service, route, token]);
+    if (route === '/public/auth/refresh') return success('renewed');
+    if (token === 'branch-access') return { status: 200, data: { status: -2, message: 'The token is expired' } };
+    return { status: 200, data: { status: 0, data: { mailNo: 'TEST2', targetInfo: { stationCode: 'JP33' } } } };
+  });
+  await send('logistics/login', { ...credentials, includeBranch: true });
+  assert.equal((await send('logistics/offline', { mailNo: 'TEST2', confirm: true })).http, 200);
+  assert.deepEqual(calls.map(c => c[2]), ['branch-access','branch-access','renewed-access','warehouse-access','renewed-access']);
+});
+
+test('offline wire format is one text/plain multipart field with no filename', async t => {
+  const payload = { type: 'TEXT', mailNo: 'TEST3', opStationCode: 'JP03' };
+  t.mock.method(global, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://admin-api.janapost.kz/branch_service/manager/order/undelivered');
+    assert.equal(options.headers.Authorization, 'Bearer branch-access');
+    const request = new Request(url, options);
+    assert.match(options.body, /Content-Type: text\/plain\r\n/);
+    const form = await request.formData();
+    assert.deepEqual([...form], [['undeliveredOrder', JSON.stringify(payload)]]);
+    return Response.json({ status: 0 });
+  });
+  await remoteLogistics('branch', '/manager/order/undelivered', payload, 'branch-access');
+});
